@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+
+  --color-canvas: #0E0E0F;
+  --color-surface: #161618;
+  --color-surface-hover: #1C1B1E;
+  --color-hairline: #282624;
+  --color-ink: #F4F1EC;
+  --color-ink-muted: #A8A29A;
+  --color-ink-subtle: #78726B;
+  --color-accent: #D96838;
+  --color-accent-hover: #E3794B;
+  --color-copper: #C88C5D;
+}
+
+@layer base {
+  html {
+    background-color: #0E0E0F;
+    color: #F4F1EC;
+    font-family: var(--font-sans);
+    scroll-padding-top: 5.5rem;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.hero-ambient {
+  background-image:
+    radial-gradient(46% 52% at 80% 18%, rgba(200, 140, 93, 0.14) 0%, rgba(14, 14, 15, 0) 72%),
+    radial-gradient(42% 48% at 16% 84%, rgba(217, 104, 56, 0.11) 0%, rgba(14, 14, 15, 0) 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

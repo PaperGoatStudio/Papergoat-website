@@ -1,0 +1,6 @@
+{
+  "name": "Papergoat",
+  "description": "Niezależne studio deweloperskie tworzące przemyślane aplikacje, gry i rozwiązania webowe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,11 +1,25 @@
-<div align="center">
+# Papergoat
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Statyczna strona wizytówkowa niezależnego studia **Papergoat**, gotowa do wdrożenia na **GitHub Pages** lub **Cloudflare Pages**.
 
-  <h1>Built with AI Studio</h2>
+## Wdrożenie na GitHub Pages
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+1. Wypchnij zawartość projektu na gałąź `main` w repozytorium GitHub.
+2. W repozytorium przejdź do **Settings → Pages**.
+3. W sekcji **Build and deployment → Source** wybierz **GitHub Actions**.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+Workflow `.github/workflows/deploy.yml` automatycznie zbuduje projekt (`npm run build`) i opublikuje katalog `dist/` (działa zarówno pod adresem `https://<user>.github.io/<repo>/`, jak i na własnej domenie).
 
-</div>
+## Lokalne uruchomienie
+
+```bash
+npm install
+npm run dev
+```
+
+## Budowanie wersji produkcyjnej
+
+```bash
+npm run build
+npm run preview
+```
