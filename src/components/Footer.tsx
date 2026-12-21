@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { STUDIO_INFO } from '../data/projects';
+import type { SiteCopy } from '../data/i18n';
 
 const SOCIAL_LINKS = [
   {
@@ -41,7 +42,11 @@ const SOCIAL_LINKS = [
   },
 ] as const;
 
-export function Footer() {
+interface FooterProps {
+  copy: SiteCopy['contact'];
+}
+
+export function Footer({ copy }: FooterProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -75,13 +80,11 @@ export function Footer() {
     <footer id="kontakt" className="border-t border-[#22201E] bg-[#0E0E0F]">
       <div className="max-w-6xl mx-auto px-6 md:px-10 pt-24 pb-12 md:pt-28 md:pb-14">
         <div className="max-w-2xl">
-          <p className="text-sm font-medium text-[#C88C5D]">Kontakt</p>
+          <p className="text-sm font-medium text-[#C88C5D]">{copy.kicker}</p>
           <h2 className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-[#F4F1EC] text-balance">
-            Masz pomysł, pytanie lub propozycję współpracy?
+            {copy.heading}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#A8A29A]">
-            Napisz bezpośrednio na adres studia. Odpowiadamy rzeczowo i bez pośredników.
-          </p>
+          <p className="mt-4 text-base leading-relaxed text-[#A8A29A]">{copy.body}</p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
@@ -94,36 +97,38 @@ export function Footer() {
             <button
               type="button"
               onClick={handleCopyEmail}
-              aria-label={copied ? 'Skopiowano adres e-mail' : 'Kopiuj adres e-mail'}
+              aria-label={copied ? copy.copiedAriaLabel : copy.copyAriaLabel}
               className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-[#D6D0C8] bg-[#171619] hover:bg-[#1E1D20] border border-[#2D2A27] hover:border-[#C88C5D]/60 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96838]"
             >
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-[#D96838]" aria-hidden="true" />
-                  <span>Skopiowano</span>
+                  <span>{copy.copiedLabel}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5 text-[#C88C5D]" aria-hidden="true" />
-                  <span>Kopiuj adres</span>
+                  <span>{copy.copyLabel}</span>
                 </>
               )}
             </button>
           </div>
           <p role="status" aria-live="polite" className="sr-only">
-            {copied ? `Skopiowano adres ${STUDIO_INFO.email} do schowka.` : ''}
+            {copied
+              ? `${copy.copiedStatusPrefix} ${STUDIO_INFO.email} ${copy.copiedStatusSuffix}`
+              : ''}
           </p>
         </div>
 
         <div className="mt-20 pt-8 border-t border-[#1F1D1B] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="flex items-center gap-1" aria-label="Media społecznościowe">
+          <div className="flex items-center gap-1" aria-label={copy.socialAriaLabel}>
             {SOCIAL_LINKS.map((item) => (
               <a
                 key={item.name}
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Papergoat na ${item.name}`}
+                aria-label={`${copy.socialPrefix} ${item.name}`}
                 className="inline-flex items-center justify-center w-10 h-10 text-[#9B948B] hover:text-[#E3794B] rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96838]"
               >
                 {item.icon}

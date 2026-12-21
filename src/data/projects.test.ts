@@ -6,19 +6,25 @@ import {
   STUDIO_INFO,
   formatProjectMeta,
   getProjectById,
+  getProjects,
 } from './projects';
+import { SITE_COPY, resolveInitialLocale } from './i18n';
 
-test('portfolio contains exactly 3 balanced placeholder projects', () => {
-  assert.equal(PROJECTS.length, 3);
+test('portfolio contains exactly 3 balanced projects in both Polish and English', () => {
+  for (const locale of ['pl', 'en'] as const) {
+    const items = getProjects(locale);
+    assert.equal(items.length, 3);
 
-  const ids = new Set(PROJECTS.map((p) => p.id));
-  assert.equal(ids.size, 3, 'Each project must have a unique id');
+    const ids = items.map((p) => p.id);
+    assert.deepEqual(ids, ['badgeclash', 'gutch', 'getleaky']);
 
-  for (const project of PROJECTS) {
-    assert.ok(project.title.trim().length > 0);
-    assert.ok(project.tag.trim().length > 0);
-    assert.ok(project.summary.trim().length > 20);
-    assert.ok(project.highlights.length >= 2);
+    for (const project of items) {
+      assert.ok(project.title.trim().length > 0);
+      assert.ok(project.tag.trim().length > 0);
+      assert.ok(project.summary.trim().length > 20);
+      assert.ok(project.details.trim().length > 20);
+      assert.equal(project.highlights.length, 3);
+    }
   }
 });
 
@@ -26,40 +32,50 @@ test('portfolio includes BadgeClash first, followed by Gutch and GetLeaky', () =
   const titles = PROJECTS.map((p) => p.title);
   assert.deepEqual(titles, ['BadgeClash', 'Gutch', 'GetLeaky']);
 
-  const gutch = getProjectById('gutch');
+  const gutch = getProjectById('gutch', 'pl');
   assert.ok(gutch);
   assert.equal(formatProjectMeta(gutch), 'Aplikacja webowa (PWA) · Gra karciana');
   assert.equal(gutch.status, 'Dostępna');
 
-  const badgeClash = getProjectById('badgeclash');
+  const badgeClash = getProjectById('badgeclash', 'en');
   assert.ok(badgeClash);
-  assert.equal(formatProjectMeta(badgeClash), 'Aplikacja webowa i mobilna · Quiz motoryzacyjny');
-  assert.equal(badgeClash.status, 'Wersja beta');
+  assert.equal(formatProjectMeta(badgeClash), 'Web & mobile app · Car trivia game');
+  assert.equal(badgeClash.status, 'Beta');
 
-  const getLeaky = getProjectById('getleaky');
+  const getLeaky = getProjectById('getleaky', 'en');
   assert.ok(getLeaky);
-  assert.equal(formatProjectMeta(getLeaky), 'Serwis webowy · Cyberbezpieczeństwo');
-  assert.equal(getLeaky.status, 'Dostępny online');
+  assert.equal(formatProjectMeta(getLeaky), 'Web platform · Cybersecurity');
+  assert.equal(getLeaky.status, 'Live online');
   assert.equal(getLeaky.url, 'https://getleaky.com');
 });
 
-test('navigation contains exact requested Polish links', () => {
+test('navigation contains exact Polish and English links', () => {
   assert.deepEqual(
     NAV_ITEMS.map((item) => item.label),
     ['O nas', 'Projekty', 'Kontakt']
   );
+  assert.deepEqual(
+    SITE_COPY.en.nav.items.map((item) => item.label),
+    ['About', 'Projects', 'Contact']
+  );
 });
 
-test('formatProjectMeta formats unboxed metadata cleanly', () => {
-  const first = PROJECTS[0];
-  assert.equal(formatProjectMeta(first), `${first.tag} · ${first.secondaryMeta}`);
+test('resolveInitialLocale prioritizes query string, saved storage, then browser language', () => {
+  assert.equal(resolveInitialLocale('?lang=en', 'pl', ['pl-PL']), 'en');
+  assert.equal(resolveInitialLocale('?lang=PL', 'en', ['en-US']), 'pl');
+  assert.equal(resolveInitialLocale('?foo=bar', 'en', ['pl-PL']), 'en');
+  assert.equal(resolveInitialLocale('', 'pl', ['en-US']), 'pl');
+  assert.equal(resolveInitialLocale('', null, ['en-US', 'en']), 'en');
+  assert.equal(resolveInitialLocale('', null, ['en-GB', 'pl-PL']), 'en');
+  assert.equal(resolveInitialLocale('', null, ['pl-PL', 'en-US']), 'pl');
+  assert.equal(resolveInitialLocale('', null, ['de-DE']), 'en');
+  assert.equal(resolveInitialLocale('', null, []), 'pl');
+  assert.equal(resolveInitialLocale('?lang=de', 'invalid', ['en-US']), 'en');
 });
 
-test('getProjectById finds valid projects and returns undefined for missing ids', () => {
-  assert.equal(getProjectById('gutch')?.title, 'Gutch');
-  assert.equal(getProjectById('badgeclash')?.title, 'BadgeClash');
-  assert.equal(getProjectById('getleaky')?.title, 'GetLeaky');
-  assert.equal(getProjectById('non-existent'), undefined);
+test('getProjectById returns undefined for missing ids', () => {
+  assert.equal(getProjectById('non-existent', 'pl'), undefined);
+  assert.equal(getProjectById('non-existent', 'en'), undefined);
 });
 
 test('studio email matches contact@papergoat.studio', () => {

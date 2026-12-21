@@ -1,25 +1,70 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { ProjectArtwork } from './components/ProjectArtwork';
 import { ProjectModal } from './components/ProjectModal';
 import { Footer } from './components/Footer';
 import {
-  PHILOSOPHY_PILLARS,
-  PROJECTS,
-  formatProjectMeta,
-  type Project,
-} from './data/projects';
+  LOCALE_STORAGE_KEY,
+  SITE_COPY,
+  resolveInitialLocale,
+  type Locale,
+} from './data/i18n';
+import { formatProjectMeta, getProjectById, getProjects } from './data/projects';
+
+function readStoredLocale(): string | null {
+  try {
+    return window.localStorage.getItem(LOCALE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function readBrowserLanguages(): readonly string[] {
+  if (typeof navigator === 'undefined') return [];
+  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
+    return navigator.languages;
+  }
+  return navigator.language ? [navigator.language] : [];
+}
 
 export default function App() {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [locale, setLocale] = useState<Locale>(() =>
+    resolveInitialLocale(window.location.search, readStoredLocale(), readBrowserLanguages())
+  );
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+
+  const handleLocaleChange = (nextLocale: Locale) => {
+    setLocale(nextLocale);
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  };
+
+  const copy = SITE_COPY[locale];
+  const projects = getProjects(locale);
+  const selectedProject = selectedProjectId
+    ? (getProjectById(selectedProjectId, locale) ?? null)
+    : null;
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = copy.meta.title;
+
+    const descriptionMeta = document.querySelector('meta[name="description"]');
+    if (descriptionMeta) {
+      descriptionMeta.setAttribute('content', copy.meta.description);
+    }
+  }, [locale, copy.meta.title, copy.meta.description]);
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-[#0E0E0F] text-[#F4F1EC]">
-      <Navbar />
+      <Navbar locale={locale} onLocaleChange={handleLocaleChange} copy={copy.nav} />
 
       <main className="flex-1">
-        {/* Sekcja Hero */}
+        {/* Hero */}
         <section
           aria-labelledby="hero-heading"
           className="hero-ambient relative border-b border-[#201E1C]"
@@ -31,12 +76,12 @@ export default function App() {
                 className="font-display font-semibold tracking-[-0.03em] leading-[1.08] text-balance text-[#F4F1EC]"
                 style={{ fontSize: 'clamp(2.35rem, 5.2vw, 4.25rem)' }}
               >
-                Cyfrowe narzędzia{' '}
-                <span className="text-[#DE925F]">napędzane pasją</span>
+                {copy.hero.headlineStart}{' '}
+                <span className="text-[#DE925F]">{copy.hero.headlineAccent}</span>
               </h1>
 
               <p className="mt-7 text-base sm:text-lg md:text-[1.15rem] leading-[1.68] text-[#B3ACA3] max-w-2xl mx-auto">
-                Tworzymy przemyślane aplikacje, gry i rozwiązania webowe, w których liczy się detal i użyteczność.
+                {copy.hero.subtitle}
               </p>
 
               <div className="mt-11 flex items-center justify-center">
@@ -44,7 +89,7 @@ export default function App() {
                   href="#projekty"
                   className="inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-semibold text-[#0E0E0F] bg-[#D96838] hover:bg-[#E3794B] rounded-lg transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F1EC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E0E0F]"
                 >
-                  <span>Zobacz projekty</span>
+                  <span>{copy.hero.cta}</span>
                   <ArrowDown className="w-4 h-4" aria-hidden="true" />
                 </a>
               </div>
@@ -52,7 +97,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Sekcja O nas / Filozofia */}
+        {/* About / Philosophy */}
         <section
           id="o-nas"
           aria-labelledby="about-heading"
@@ -61,24 +106,20 @@ export default function App() {
           <div className="max-w-6xl mx-auto px-6 md:px-10 py-24 md:py-32">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
               <div className="lg:col-span-5">
-                <p className="text-sm font-medium text-[#C88C5D]">O nas</p>
+                <p className="text-sm font-medium text-[#C88C5D]">{copy.about.kicker}</p>
                 <h2
                   id="about-heading"
                   className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15] text-[#F4F1EC] text-balance"
                 >
-                  Rzemieślnicze podejście do oprogramowania
+                  {copy.about.heading}
                 </h2>
                 <p className="mt-6 text-[15.5px] leading-[1.75] text-[#B0A9A0]">
-                  Papergoat to niezależne studio skupione na tworzeniu spójnych produktów cyfrowych
-                  od pierwszych szkiców po gotowe wdrożenie. Niezależnie od tego, czy pracujemy nad
-                  mechaniką gry, codzienną aplikacją mobilną, czy lekkim serwisem webowym,
-                  traktujemy kod i interfejs z taką samą dbałością — budujemy narzędzia, które są
-                  czytelne, precyzyjne i po prostu dobrze działają.
+                  {copy.about.body}
                 </p>
               </div>
 
               <div className="lg:col-span-7 divide-y divide-[#23211F] border-t border-b border-[#23211F]">
-                {PHILOSOPHY_PILLARS.map((pillar) => (
+                {copy.about.pillars.map((pillar) => (
                   <div
                     key={pillar.index}
                     className="py-7 first:pt-6 last:pb-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline"
@@ -101,20 +142,19 @@ export default function App() {
           </div>
         </section>
 
-        {/* Sekcja Projekty (Portfolio) */}
+        {/* Projects / Portfolio */}
         <section id="projekty" aria-labelledby="projects-heading">
           <div className="max-w-6xl mx-auto px-6 md:px-10 py-24 md:py-32">
             <div className="max-w-2xl">
-              <p className="text-sm font-medium text-[#C88C5D]">Portfolio</p>
+              <p className="text-sm font-medium text-[#C88C5D]">{copy.projects.kicker}</p>
               <h2
                 id="projects-heading"
                 className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-[#F4F1EC] text-balance"
               >
-                Projekty
+                {copy.projects.heading}
               </h2>
               <p className="mt-4 text-base leading-[1.7] text-[#A8A29A]">
-                Szeroki wachlarz rozwiązań – od wciągającej rozgrywki po narzędzia wspierające
-                codzienną pracę i dostęp do informacji.
+                {copy.projects.lead}
               </p>
             </div>
 
@@ -122,12 +162,12 @@ export default function App() {
               data-testid="projects-grid"
               className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7"
             >
-              {PROJECTS.map((project) => (
+              {projects.map((project) => (
                 <button
                   key={project.id}
                   type="button"
-                  onClick={() => setSelectedProject(project)}
-                  aria-label={`Zobacz szczegóły projektu ${project.title}`}
+                  onClick={() => setSelectedProjectId(project.id)}
+                  aria-label={`${copy.projects.cardAriaPrefix} ${project.title}`}
                   className="group cursor-pointer text-left bg-[#151517] hover:bg-[#1B1A1D] border border-[#282624] hover:border-[#C88C5D]/70 rounded-2xl p-7 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96838]"
                 >
                   <div>
@@ -153,7 +193,7 @@ export default function App() {
                   <div className="mt-8 pt-5 border-t border-[#242220] flex items-center justify-between gap-4">
                     <span className="text-xs text-[#88827A]">{project.status}</span>
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-[#D9A773] group-hover:text-[#F4F1EC] transition-colors whitespace-nowrap">
-                      <span>Szczegóły</span>
+                      <span>{copy.projects.detailsAction}</span>
                       <ArrowUpRight
                         className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                         aria-hidden="true"
@@ -167,11 +207,12 @@ export default function App() {
         </section>
       </main>
 
-      <Footer />
+      <Footer copy={copy.contact} />
 
       <ProjectModal
         project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        onClose={() => setSelectedProjectId(null)}
+        copy={copy.projects.modal}
       />
     </div>
   );

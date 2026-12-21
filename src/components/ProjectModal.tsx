@@ -2,14 +2,16 @@ import React, { useEffect, useRef } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import type { Project } from '../data/projects';
 import { formatProjectMeta } from '../data/projects';
+import type { SiteCopy } from '../data/i18n';
 import { ProjectArtwork } from './ProjectArtwork';
 
 interface ProjectModalProps {
   project: Project | null;
   onClose: () => void;
+  copy: SiteCopy['projects']['modal'];
 }
 
-export function ProjectModal({ project, onClose }: ProjectModalProps) {
+export function ProjectModal({ project, onClose, copy }: ProjectModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -69,7 +71,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Zamknij szczegóły projektu"
+            aria-label={copy.closeAriaLabel}
             className="cursor-pointer inline-flex items-center justify-center w-10 h-10 -mr-1 -mt-1 text-[#A8A29A] hover:text-[#F4F1EC] hover:bg-[#232225] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96838]"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -80,7 +82,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           <p className="text-[15px] leading-relaxed text-[#D6D0C8]">{project.details}</p>
 
           <div className="pt-5 border-t border-[#262422]">
-            <h4 className="text-sm font-semibold text-[#F4F1EC] mb-3">Kluczowe założenia</h4>
+            <h4 className="text-sm font-semibold text-[#F4F1EC] mb-3">{copy.highlightsHeading}</h4>
             <ul className="space-y-2.5">
               {project.highlights.map((item) => (
                 <li key={item} className="flex items-start gap-3 text-sm text-[#A8A29A] leading-relaxed">
@@ -97,7 +99,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         <div className="mt-8 pt-5 border-t border-[#262422] flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#8C867E]">
             <p>
-              Status: <span className="text-[#D4CEC6] font-medium">{project.status}</span>
+              {copy.statusLabel}{' '}
+              <span className="text-[#D4CEC6] font-medium">{project.status}</span>
             </p>
             {project.url && (
               <>
@@ -119,7 +122,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             onClick={onClose}
             className="cursor-pointer px-5 py-2.5 text-sm font-semibold text-[#0E0E0F] bg-[#D96838] hover:bg-[#E3794B] rounded-lg transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F1EC]"
           >
-            Zamknij
+            {copy.closeButton}
           </button>
         </div>
       </div>
