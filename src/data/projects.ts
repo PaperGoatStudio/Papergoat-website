@@ -21,7 +21,7 @@ export interface PhilosophyPillar {
 
 export const STUDIO_INFO = {
   name: 'Papergoat',
-  email: 'contact@papergoat.app',
+  email: 'contact@papergoat.studio',
   year: 2026,
 } as const;
 

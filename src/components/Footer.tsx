@@ -111,7 +111,7 @@ export function Footer() {
             </button>
           </div>
           <p role="status" aria-live="polite" className="sr-only">
-            {copied ? 'Skopiowano adres contact@papergoat.app do schowka.' : ''}
+            {copied ? `Skopiowano adres ${STUDIO_INFO.email} do schowka.` : ''}
           </p>
         </div>
 

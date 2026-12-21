@@ -62,6 +62,6 @@ test('getProjectById finds valid projects and returns undefined for missing ids'
   assert.equal(getProjectById('non-existent'), undefined);
 });
 
-test('studio email matches placeholder contact@papergoat.app', () => {
-  assert.equal(STUDIO_INFO.email, 'contact@papergoat.app');
+test('studio email matches contact@papergoat.studio', () => {
+  assert.equal(STUDIO_INFO.email, 'contact@papergoat.studio');
 });
