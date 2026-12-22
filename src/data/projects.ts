@@ -12,6 +12,7 @@ export interface Project {
   highlights: readonly string[];
   status: string;
   url?: string;
+  urlLabel?: string;
   artwork: ProjectArtworkId;
 }
 
@@ -60,6 +61,8 @@ export const PROJECTS_BY_LOCALE: Record<Locale, readonly Project[]> = {
         'Działanie jako aplikacja PWA na iOS i Androidzie bez pobierania ze sklepu, zsynchronizowana na żywo',
       ],
       status: 'Dostępna',
+      url: 'https://thegutch.ai.studio/',
+      urlLabel: 'Zagraj teraz',
       artwork: 'gutch',
     },
     {
@@ -114,6 +117,8 @@ export const PROJECTS_BY_LOCALE: Record<Locale, readonly Project[]> = {
         'Installable PWA on iOS and Android with live sync and no app store download required',
       ],
       status: 'Available',
+      url: 'https://thegutch.ai.studio/',
+      urlLabel: 'Play now',
       artwork: 'gutch',
     },
     {

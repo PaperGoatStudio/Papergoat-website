@@ -97,33 +97,37 @@ export function ProjectModal({ project, onClose, copy }: ProjectModalProps) {
         </div>
 
         <div className="mt-8 pt-5 border-t border-[#262422] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#8C867E]">
-            <p>
-              {copy.statusLabel}{' '}
-              <span className="text-[#D4CEC6] font-medium">{project.status}</span>
-            </p>
+          <p className="text-xs text-[#8C867E]">
+            {copy.statusLabel}{' '}
+            <span className="text-[#D4CEC6] font-medium">{project.status}</span>
+          </p>
+
+          <div className="flex items-center gap-3">
             {project.url && (
-              <>
-                <span aria-hidden="true">·</span>
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[#D9A773] hover:text-[#F4F1EC] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96838] rounded-sm"
-                >
-                  <span>{project.url.replace(/^https?:\/\//, '')}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              </>
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-[#0E0E0F] bg-[#D96838] hover:bg-[#E3794B] rounded-lg transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F1EC]"
+              >
+                <span>
+                  {project.urlLabel ?? project.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                </span>
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
             )}
+            <button
+              type="button"
+              onClick={onClose}
+              className={
+                project.url
+                  ? 'cursor-pointer px-4 py-2.5 text-sm font-medium text-[#D6D0C8] bg-[#201F22] hover:bg-[#29282C] border border-[#322F2C] rounded-lg transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96838]'
+                  : 'cursor-pointer px-5 py-2.5 text-sm font-semibold text-[#0E0E0F] bg-[#D96838] hover:bg-[#E3794B] rounded-lg transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F1EC]'
+              }
+            >
+              {copy.closeButton}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer px-5 py-2.5 text-sm font-semibold text-[#0E0E0F] bg-[#D96838] hover:bg-[#E3794B] rounded-lg transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F1EC]"
-          >
-            {copy.closeButton}
-          </button>
         </div>
       </div>
     </div>

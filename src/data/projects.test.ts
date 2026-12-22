@@ -32,10 +32,17 @@ test('portfolio includes BadgeClash first, followed by Gutch and GetLeaky', () =
   const titles = PROJECTS.map((p) => p.title);
   assert.deepEqual(titles, ['BadgeClash', 'Gutch', 'GetLeaky']);
 
-  const gutch = getProjectById('gutch', 'pl');
-  assert.ok(gutch);
-  assert.equal(formatProjectMeta(gutch), 'Aplikacja webowa (PWA) · Gra karciana');
-  assert.equal(gutch.status, 'Dostępna');
+  const gutchPl = getProjectById('gutch', 'pl');
+  assert.ok(gutchPl);
+  assert.equal(formatProjectMeta(gutchPl), 'Aplikacja webowa (PWA) · Gra karciana');
+  assert.equal(gutchPl.status, 'Dostępna');
+  assert.equal(gutchPl.url, 'https://thegutch.ai.studio/');
+  assert.equal(gutchPl.urlLabel, 'Zagraj teraz');
+
+  const gutchEn = getProjectById('gutch', 'en');
+  assert.ok(gutchEn);
+  assert.equal(gutchEn.url, 'https://thegutch.ai.studio/');
+  assert.equal(gutchEn.urlLabel, 'Play now');
 
   const badgeClash = getProjectById('badgeclash', 'en');
   assert.ok(badgeClash);
